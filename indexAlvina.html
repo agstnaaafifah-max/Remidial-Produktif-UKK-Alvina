@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PustakaSiswa – Toko Buku Digital</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.js"></script>
+  <style>
+    :root {
+      --navy: #0F1B2D;
+      --cream: #F5ECD7;
+      --amber: #E8A838;
+      --teal: #2DD4BF;
+      --offwhite: #FAF7F2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--offwhite);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    /* ── NAVBAR ── */
+    #navbar {
+      background-color: var(--navy);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,.4);
+    }
+
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-family: Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--cream);
+      white-space: nowrap;
+      letter-spacing: .5px;
+    }
+    .brand span { color: var(--amber); }
+
+    #search-input {
+      flex: 1;
+      max-width: 380px;
+      padding: .45rem 1rem;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background: rgba(255,255,255,.1);
+      color: #fff;
+      font-size: .9rem;
+      outline: none;
+      transition: background .2s, border-color .2s;
+    }
+    #search-input::placeholder { color: rgba(255,255,255,.45); }
+    #search-input:focus {
+      background: rgba(255,255,255,.18);
+      border-color: var(--amber);
+    }
+
+    #cart-badge {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      background: var(--amber);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: .85rem;
+      padding: .4rem .9rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: transform .15s;
+    }
+    #cart-badge:hover { transform: scale(1.05); }
+    #cart-count {
+      background: var(--navy);
+      color: var(--cream);
+      border-radius: 999px;
+      min-width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .8rem;
+      padding: 0 5px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 60%, #1a3558 100%);
+      padding: 3.5rem 1.5rem 3rem;
+      text-align: center;
+    }
+    .hero h1 {
+      font-family: Georgia, serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      color: var(--cream);
+      margin: 0 0 .6rem;
+    }
+    .hero h1 em { color: var(--amber); font-style: normal; }
+    .hero p {
+      color: rgba(245,236,215,.65);
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    /* ── GENRE TABS ── */
+    .tabs-wrapper {
+      background: #fff;
+      border-bottom: 3px solid var(--cream);
+      position: sticky;
+      top: 64px;
+      z-index: 90;
+      overflow-x: auto;
+    }
+    .tabs-wrapper::-webkit-scrollbar { height: 0; }
+    .tabs {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      display: flex;
+      gap: .25rem;
+    }
+    .tab-btn {
+      flex-shrink: 0;
+      padding: .85rem 1.1rem;
+      font-size: .85rem;
+      font-weight: 600;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: #666;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -3px;
+      transition: color .2s, border-color .2s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--navy); }
+    .tab-btn.active {
+      color: var(--navy);
+      border-bottom-color: var(--amber);
+    }
+
+    /* ── GRID ── */
+    .grid-section {
+      max-width: 1280px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .section-title {
+      font-family: Georgia, serif;
+      font-size: 1.25rem;
+      color: var(--navy);
+      margin: 0 0 1.25rem;
+      padding-bottom: .5rem;
+      border-bottom: 2px solid var(--cream);
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1.25rem;
+    }
+
+    /* ── BOOK CARD (tegak seperti di rak) ── */
+    .book-card {
+      background: #fff;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 2px 4px 12px rgba(0,0,0,.09);
+      display: flex;
+      flex-direction: column;
+      transition: transform .2s, box-shadow .2s;
+      position: relative;
+    }
+    .book-card:hover {
+      transform: translateY(-5px) rotate(-1deg);
+      box-shadow: 6px 12px 24px rgba(0,0,0,.15);
+    }
+
+    /* spine warna */
+    .book-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 7px;
+    }
+    .genre-pelajaran .book-card::before { background: #3B82F6; }
+    .genre-novel     .book-card::before { background: #8B5CF6; }
+    .genre-komik     .book-card::before { background: #EF4444; }
+    .genre-self      .book-card::before { background: #10B981; }
+    .genre-anak      .book-card::before { background: #F59E0B; }
+
+    .book-cover {
+      padding: 1.2rem 1rem 0.7rem 1.4rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      min-height: 130px;
+    }
+
+    /* Ilustrasi sampul buku via CSS */
+    .cover-art {
+      width: 80px;
+      height: 110px;
+      border-radius: 2px 6px 6px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      box-shadow: 3px 3px 8px rgba(0,0,0,.2);
+      flex-shrink: 0;
+    }
+
+    .book-info {
+      padding: .6rem 1rem .4rem 1.4rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: .15rem;
+    }
+
+    .book-judul {
+      font-family: Georgia, serif;
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .book-penulis {
+      font-size: .72rem;
+      color: #777;
+    }
+
+    .book-penerbit {
+      font-size: .68rem;
+      color: #aaa;
+    }
+
+    .book-footer {
+      padding: .6rem 1rem .8rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+    }
+
+    .book-harga {
+      font-size: .88rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .book-stok {
+      font-size: .68rem;
+      color: #888;
+    }
+    .book-stok.habis { color: #EF4444; font-weight: 600; }
+
+    .btn-cart {
+      width: 100%;
+      padding: .4rem .5rem;
+      background: var(--navy);
+      color: var(--cream);
+      border: none;
+      border-radius: 4px;
+      font-size: .75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+      letter-spacing: .3px;
+    }
+    .btn-cart:hover { background: #1a3558; }
+    .btn-cart:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      color: #888;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: #aaa;
+    }
+    .empty-state svg { width: 60px; height: 60px; margin-bottom: 1rem; opacity: .4; }
+    .empty-state p { font-size: 1rem; margin: 0; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--navy);
+      color: var(--cream);
+      padding: .7rem 1.3rem;
+      border-radius: 8px;
+      font-size: .85rem;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0,0,0,.3);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: transform .3s, opacity .3s;
+      z-index: 200;
+      pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--navy);
+      color: rgba(245,236,215,.5);
+      text-align: center;
+      padding: 1.5rem;
+      font-size: .8rem;
+      margin-top: 3rem;
+    }
+    footer span { color: var(--amber); }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="brand">📚 <span>Pustaka</span>Siswa</div>
+    <input type="text" id="search-input" placeholder="Cari judul, penulis, penerbit…" oninput="handleSearch()" />
+    <div id="cart-badge">
+      🛒 Keranjang: <span id="cart-count">0</span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Temukan Buku <em>Impianmu</em></h1>
+  <p>Perpustakaan digital lengkap — dari buku pelajaran hingga komik favorit.</p>
+</div>
+
+<!-- TABS -->
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="filterGenre('semua', this)">🏠 Semua</button>
+    <button class="tab-btn" onclick="filterGenre('pelajaran', this)">📖 Pelajaran & UTBK</button>
+    <button class="tab-btn" onclick="filterGenre('novel', this)">✨ Novel & Fiksi</button>
+    <button class="tab-btn" onclick="filterGenre('komik', this)">💥 Komik & Manga</button>
+    <button class="tab-btn" onclick="filterGenre('self', this)">🚀 Self-Improvement</button>
+    <button class="tab-btn" onclick="filterGenre('anak', this)">🌈 Buku Anak</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main id="main-content"></main>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- FOOTER -->
+<footer>© 2025 <span>PustakaSiswa</span> · Toko Buku Digital Indonesia</footer>
+
+
+<script>
+/* ═══════════════════════════════════════════════════
+   SOAL 1 — STRUKTUR DATA buku-data.js (embedded)
+═══════════════════════════════════════════════════ */
+const bukuData = [
+  /* ── 1. PELAJARAN & UTBK ── */
+  {
+    id: 1, judul_buku: "Matematika Dasar SMK Kelas X",
+    penulis: "Hendra Kuswanto", penerbit: "Erlangga",
+    harga: 85000, stok_buku: 12, genre: "pelajaran",
+    cover_bg: "#EFF6FF", cover_emoji: "📐"
+  },
+  {
+    id: 2, judul_buku: "Kumpulan Soal UTBK Saintek Terlengkap",
+    penulis: "Tim Guru Intan Pariwara", penerbit: "Intan Pariwara",
+    harga: 115000, stok_buku: 7, genre: "pelajaran",
+    cover_bg: "#DBEAFE", cover_emoji: "🎯"
+  },
+  {
+    id: 3, judul_buku: "Modul Coding Python untuk Pemula",
+    penulis: "Andi Wijaya", penerbit: "Elex Media",
+    harga: 98000, stok_buku: 15, genre: "pelajaran",
+    cover_bg: "#BFDBFE", cover_emoji: "🐍"
+  },
+  {
+    id: 4, judul_buku: "Fisika SMA Kelas XII Ringkasan Materi",
+    penulis: "Siti Rahayu", penerbit: "Gramedia",
+    harga: 75000, stok_buku: 9, genre: "pelajaran",
+    cover_bg: "#93C5FD", cover_emoji: "⚛️"
+  },
+  {
+    id: 5, judul_buku: "Bahasa Indonesia UTBK TPS & TKA",
+    penulis: "Nurul Hidayah", penerbit: "Yrama Widya",
+    harga: 89000, stok_buku: 20, genre: "pelajaran",
+    cover_bg: "#60A5FA", cover_emoji: "🖊️"
+  },
+
+  /* ── 2. NOVEL & FIKSI ── */
+  {
+    id: 6, judul_buku: "Bumi Manusia",
+    penulis: "Pramoedya Ananta Toer", penerbit: "Lentera Dipantara",
+    harga: 95000, stok_buku: 5, genre: "novel",
+    cover_bg: "#F3E8FF", cover_emoji: "🌍"
+  },
+  {
+    id: 7, judul_buku: "Aroma Karsa",
+    penulis: "Dee Lestari", penerbit: "Bentang Pustaka",
+    harga: 125000, stok_buku: 8, genre: "novel",
+    cover_bg: "#EDE9FE", cover_emoji: "🌸"
+  },
+  {
+    id: 8, judul_buku: "Supernova: Ksatria, Putri & Bintang Jatuh",
+    penulis: "Dee Lestari", penerbit: "Bentang Pustaka",
+    harga: 110000, stok_buku: 6, genre: "novel",
+    cover_bg: "#DDD6FE", cover_emoji: "🌌"
+  },
+  {
+    id: 9, judul_buku: "Dune",
+    penulis: "Frank Herbert", penerbit: "GPU",
+    harga: 149000, stok_buku: 4, genre: "novel",
+    cover_bg: "#C4B5FD", cover_emoji: "🏜️"
+  },
+  {
+    id: 10, judul_buku: "Pride and Prejudice",
+    penulis: "Jane Austen", penerbit: "Penguin",
+    harga: 88000, stok_buku: 11, genre: "novel",
+    cover_bg: "#A78BFA", cover_emoji: "💌"
+  },
+
+  /* ── 3. KOMIK & MANGA ── */
+  {
+    id: 11, judul_buku: "Si Juki Vol. 1",
+    penulis: "Faza Ibnu", penerbit: "Asix Entertainment",
+    harga: 45000, stok_buku: 25, genre: "komik",
+    cover_bg: "#FEF2F2", cover_emoji: "😂"
+  },
+  {
+    id: 12, judul_buku: "Naruto Vol. 1",
+    penulis: "Masashi Kishimoto", penerbit: "Elex Media",
+    harga: 30000, stok_buku: 18, genre: "komik",
+    cover_bg: "#FEE2E2", cover_emoji: "🍥"
+  },
+  {
+    id: 13, judul_buku: "One Piece Vol. 100",
+    penulis: "Eiichiro Oda", penerbit: "Elex Media",
+    harga: 32000, stok_buku: 22, genre: "komik",
+    cover_bg: "#FECACA", cover_emoji: "⚓"
+  },
+  {
+    id: 14, judul_buku: "Bawang Merah Bawang Putih (Komik)",
+    penulis: "Rizky Nazar", penerbit: "GPU",
+    harga: 40000, stok_buku: 14, genre: "komik",
+    cover_bg: "#FCA5A5", cover_emoji: "🧅"
+  },
+  {
+    id: 15, judul_buku: "Attack on Titan Vol. 1",
+    penulis: "Hajime Isayama", penerbit: "Elex Media",
+    harga: 35000, stok_buku: 10, genre: "komik",
+    cover_bg: "#F87171", cover_emoji: "🏰"
+  },
+
+  /* ── 4. SELF-IMPROVEMENT ── */
+  {
+    id: 16, judul_buku: "Atomic Habits",
+    penulis: "James Clear", penerbit: "Gramedia",
+    harga: 105000, stok_buku: 30, genre: "self",
+    cover_bg: "#ECFDF5", cover_emoji: "⚡"
+  },
+  {
+    id: 17, judul_buku: "Rich Dad Poor Dad",
+    penulis: "Robert T. Kiyosaki", penerbit: "GPU",
+    harga: 99000, stok_buku: 20, genre: "self",
+    cover_bg: "#D1FAE5", cover_emoji: "💰"
+  },
+  {
+    id: 18, judul_buku: "The 5 AM Club",
+    penulis: "Robin Sharma", penerbit: "Gramedia",
+    harga: 115000, stok_buku: 13, genre: "self",
+    cover_bg: "#A7F3D0", cover_emoji: "🌅"
+  },
+  {
+    id: 19, judul_buku: "Mindset: The New Psychology of Success",
+    penulis: "Carol S. Dweck", penerbit: "GPU",
+    harga: 89000, stok_buku: 16, genre: "self",
+    cover_bg: "#6EE7B7", cover_emoji: "🧠"
+  },
+  {
+    id: 20, judul_buku: "Filosofi Teras",
+    penulis: "Henry Manampiring", penerbit: "Kompas",
+    harga: 79000, stok_buku: 24, genre: "self",
+    cover_bg: "#34D399", cover_emoji: "🏛️"
+  },
+
+  /* ── 5. BUKU ANAK ── */
+  {
+    id: 21, judul_buku: "Si Kancil dan Buaya",
+    penulis: "Rini Yuliati", penerbit: "Mizan",
+    harga: 35000, stok_buku: 40, genre: "anak",
+    cover_bg: "#FFFBEB", cover_emoji: "🦊"
+  },
+  {
+    id: 22, judul_buku: "Buku Mewarnai Hewan Lucu",
+    penulis: "Tim Kreatif Mizan", penerbit: "Mizan",
+    harga: 28000, stok_buku: 35, genre: "anak",
+    cover_bg: "#FEF3C7", cover_emoji: "🎨"
+  },
+  {
+    id: 23, judul_buku: "Petualangan Upin & Ipin",
+    penulis: "Les' Copaque", penerbit: "GPU",
+    harga: 42000, stok_buku: 17, genre: "anak",
+    cover_bg: "#FDE68A", cover_emoji: "👦"
+  },
+  {
+    id: 24, judul_buku: "Ensiklopedia Anak: Luar Angkasa",
+    penulis: "Dr. Arief Budiman", penerbit: "Erlangga",
+    harga: 75000, stok_buku: 8, genre: "anak",
+    cover_bg: "#FCD34D", cover_emoji: "🚀"
+  },
+  {
+    id: 25, judul_buku: "Dongeng 1001 Malam",
+    penulis: "Anonim (Alih Bahasa: Sapardi)", penerbit: "Gramedia",
+    harga: 65000, stok_buku: 6, genre: "anak",
+    cover_bg: "#FBBF24", cover_emoji: "🌙"
+  },
+];
+
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+let cartCount   = 0;
+let activeGenre = "semua";
+let searchQuery = "";
+
+const GENRE_INFO = {
+  pelajaran: { label: "📖 Pelajaran & UTBK",    cls: "genre-pelajaran" },
+  novel:     { label: "✨ Novel & Fiksi",         cls: "genre-novel"     },
+  komik:     { label: "💥 Komik & Manga",         cls: "genre-komik"     },
+  self:      { label: "🚀 Self-Improvement",       cls: "genre-self"      },
+  anak:      { label: "🌈 Buku Anak",             cls: "genre-anak"      },
+};
+
+/* ═══════════════════════════════════════════════════
+   SOAL 4 — PENCARIAN MULTI-KEYWORD
+═══════════════════════════════════════════════════ */
+function filterBooks(books) {
+  const q = searchQuery.trim().toLowerCase();
+  if (!q) return books;
+  return books.filter(b =>
+    b.judul_buku.toLowerCase().includes(q) ||
+    b.penulis.toLowerCase().includes(q) ||
+    b.penerbit.toLowerCase().includes(q)
+  );
+}
+
+/* ═══════════════════════════════════════════════════
+   SOAL 3 — DOM FILTER
+═══════════════════════════════════════════════════ */
+function renderBooks() {
+  const main = document.getElementById("main-content");
+  main.innerHTML = "";
+
+  const genres = activeGenre === "semua"
+    ? Object.keys(GENRE_INFO)
+    : [activeGenre];
+
+  let totalShown = 0;
+
+  genres.forEach(genre => {
+    const filtered = filterBooks(bukuData.filter(b => b.genre === genre));
+    if (filtered.length === 0) return;
+
+    totalShown += filtered.length;
+    const info = GENRE_INFO[genre];
+
+    const section = document.createElement("section");
+    section.className = `grid-section ${info.cls}`;
+
+    const title = document.createElement("h2");
+    title.className = "section-title";
+    title.textContent = info.label;
+    section.appendChild(title);
+
+    const grid = document.createElement("div");
+    grid.className = "books-grid";
+
+    filtered.forEach(buku => {
+      grid.appendChild(buildCard(buku));
+    });
+
+    section.appendChild(grid);
+    main.appendChild(section);
+  });
+
+  if (totalShown === 0) {
+    main.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M12 9v3m0 3h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        </svg>
+        <p>Buku tidak ditemukan. Coba kata kunci lain!</p>
+      </div>`;
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   BUILD CARD
+═══════════════════════════════════════════════════ */
+function buildCard(buku) {
+  const card = document.createElement("div");
+  card.className = "book-card";
+  card.id = `card-${buku.id}`;
+
+  const stokHabis = buku.stok_buku <= 0;
+  const hargaFmt  = "Rp " + buku.harga.toLocaleString("id-ID");
+
+  card.innerHTML = `
+    <div class="book-cover">
+      <div class="cover-art" style="background:${buku.cover_bg}">${buku.cover_emoji}</div>
+    </div>
+    <div class="book-info">
+      <div class="book-judul">${buku.judul_buku}</div>
+      <div class="book-penulis">${buku.penulis}</div>
+      <div class="book-penerbit">${buku.penerbit}</div>
+    </div>
+    <div class="book-footer">
+      <div>
+        <div class="book-harga">${hargaFmt}</div>
+        <div class="book-stok ${stokHabis ? "habis" : ""}" id="stok-${buku.id}">
+          ${stokHabis ? "Stok Habis" : "Stok: " + buku.stok_buku}
+        </div>
+      </div>
+      <button
+        class="btn-cart"
+        id="btn-${buku.id}"
+        onclick="addToCart(${buku.id})"
+        ${stokHabis ? "disabled" : ""}
+      >
+        ${stokHabis ? "Stok Habis" : "🛒 Masukkan Keranjang"}
+      </button>
+    </div>
+  `;
+  return card;
+}
+
+/* ═══════════════════════════════════════════════════
+   SOAL 5 — KERANJANG & STOK REAL-TIME
+═══════════════════════════════════════════════════ */
+function addToCart(id) {
+  const buku = bukuData.find(b => b.id === id);
+  if (!buku || buku.stok_buku <= 0) return;
+
+  buku.stok_buku--;
+  cartCount++;
+
+  // Update counter navbar
+  document.getElementById("cart-count").textContent = cartCount;
+
+  // Update stok label
+  const stokEl = document.getElementById(`stok-${id}`);
+  if (stokEl) {
+    if (buku.stok_buku <= 0) {
+      stokEl.textContent = "Stok Habis";
+      stokEl.classList.add("habis");
+    } else {
+      stokEl.textContent = "Stok: " + buku.stok_buku;
+    }
+  }
+
+  // Update tombol jika stok habis
+  const btnEl = document.getElementById(`btn-${id}`);
+  if (btnEl && buku.stok_buku <= 0) {
+    btnEl.disabled = true;
+    btnEl.textContent = "Stok Habis";
+  }
+
+  showToast(`"${buku.judul_buku}" ditambahkan ke keranjang!`);
+}
+
+/* ── Toast ── */
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+/* ── Genre filter (Tab) ── */
+function filterGenre(genre, btn) {
+  activeGenre = genre;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderBooks();
+}
+
+/* ── Search ── */
+function handleSearch() {
+  searchQuery = document.getElementById("search-input").value;
+  renderBooks();
+}
+
+/* ── Init ── */
+renderBooks();
+</script>
+</body>
+</html>
